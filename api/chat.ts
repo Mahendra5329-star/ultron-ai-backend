@@ -44,7 +44,15 @@ export default {
         }
       );
 
-      const data = await response.json();
+      const responseText = await response.text();
+
+let data: any;
+
+try {
+  data = responseText ? JSON.parse(responseText) : {};
+} catch {
+  data = { error: { message: responseText || "Gemini returned an empty response." } };
+}
 
       if (!response.ok) {
   const geminiError =
