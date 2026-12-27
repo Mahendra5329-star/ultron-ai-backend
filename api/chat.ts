@@ -19,8 +19,11 @@ export default {
 
     try {
       const body = await request.json();
+
       const message =
-        typeof body.message === "string" ? body.message.trim() : "";
+        typeof body.message === "string"
+          ? body.message.trim()
+          : "";
 
       if (!message || message.length > 8000) {
         return Response.json(
@@ -44,76 +47,37 @@ export default {
         }
       );
 
-      const data = await response.json();
       const responseText = await response.text();
 
-console.log("Gemini HTTP status:", response.status);
-console.log("Gemini raw response:", responseText);
+      console.log("Gemini HTTP status:", response.status);
 
-let data: any;
+      let data: any;
 
-try {
-  data = responseText ? JSON.parse(responseText) : {};
-} catch {
-  data = {
-    error: {
-      message: responseText || "Gemini returned an empty response."
-    }
-  };
-}
+      try {
+        data = responseText
+          ? JSON.parse(responseText)
+          : {};
+      } catch {
+        data = {
+          error: {
+            message: responseText || "Empty Gemini response."
+          }
+        };
+      }
 
       if (!response.ok) {
-  const geminiError =
-    data?.error?.message ||
-    data?.error?.status ||
-    "Unknown Gemini error";
+        const geminiError =
+          data?.error?.message ||
+          data?.error?.status ||
+          "Unknown Gemini error";
 
-  console.error(
-    "Gemini API error:",
-    response.status,
-    geminiError
-  );
+        console.error("Gemini API error:", geminiError);
 
-  return Response.json(
-    {
-      error: `Gemini API error (${response.status}): ${geminiError}`
-    },
-    { status: 502 }
-  );
-      }
-try {
-      const body = await request.json();
-      const message =
-        typeof body.message === "string" ? body.message.trim() : "";
-
-      if (!message || message.length > 8000) {
         return Response.json(
-          { error: "Message must contain 1–8000 characters." },
-          { status: 400 }
-        );
-      }
-
-      const response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/interactions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey
+          {
+            error: `Gemini API error (${response.status}): ${geminiError}`
           },
-          body: JSON.stringify({
-            model: "gemini-helium",
-            input: message
-          })
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        return Response.json(
-          { error: "Gemini request failed. Check server configuration." },
-          { status: response.status }
+          { status: 502 }
         );
       }
 
@@ -121,7 +85,9 @@ try {
         reply: data.output_text || "No response received."
       });
 
-    } catch {
+    } catch (error) {
+      console.error("Server error:", error);
+
       return Response.json(
         { error: "Unable to process the request." },
         { status: 500 }
@@ -129,5 +95,3 @@ try {
     }
   }
 };
-      
-      
