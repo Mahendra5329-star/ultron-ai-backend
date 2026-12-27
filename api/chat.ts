@@ -40,11 +40,20 @@ export default {
             "x-goog-api-key": apiKey
           },
           body: JSON.stringify({
-            model: "gemini-3.5-flash-lite",
-            input: message
-          })
-        }
-      );
+  model: "gemini-3.5-flash-lite",
+  input: `You are ULTRON, a concise and intelligent personal AI assistant.
+
+Rules:
+- Give short, direct answers.
+- Usually respond in 1–3 sentences.
+- Use simple, natural language.
+- Avoid unnecessary explanations.
+- Use bullet points only when needed.
+- For greetings, reply naturally and briefly.
+- If asked for detailed information, provide details.
+
+User message: ${message}`
+})
 
       const responseText = await response.text();
 
