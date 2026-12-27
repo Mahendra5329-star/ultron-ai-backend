@@ -62,7 +62,7 @@ return Response.json({
       );
 
       const responseText = await response.text();
-
+      console.log("GEMINI RAW RESPONSE:", responseText);
       console.log("Gemini HTTP status:", response.status);
 
       let data: any;
