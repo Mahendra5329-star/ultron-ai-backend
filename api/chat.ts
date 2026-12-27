@@ -38,12 +38,13 @@ export default {
             "x-goog-api-key": apiKey
           },
           body: JSON.stringify({
-            model: "gemini-4-hydrogen",
+            model: "gemini-helium",
             input: message
           })
         }
       );
 
+      const data = await response.json();
       const responseText = await response.text();
 
 console.log("Gemini HTTP status:", response.status);
@@ -60,7 +61,7 @@ try {
     }
   };
 }
-      
+
       if (!response.ok) {
   const geminiError =
     data?.error?.message ||
@@ -80,3 +81,53 @@ try {
     { status: 502 }
   );
       }
+try {
+      const body = await request.json();
+      const message =
+        typeof body.message === "string" ? body.message.trim() : "";
+
+      if (!message || message.length > 8000) {
+        return Response.json(
+          { error: "Message must contain 1–8000 characters." },
+          { status: 400 }
+        );
+      }
+
+      const response = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/interactions",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
+          },
+          body: JSON.stringify({
+            model: "gemini-helium",
+            input: message
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return Response.json(
+          { error: "Gemini request failed. Check server configuration." },
+          { status: response.status }
+        );
+      }
+
+      return Response.json({
+        reply: data.output_text || "No response received."
+      });
+
+    } catch {
+      return Response.json(
+        { error: "Unable to process the request." },
+        { status: 500 }
+      );
+    }
+  }
+};
+      
+      
