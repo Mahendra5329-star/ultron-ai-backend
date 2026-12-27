@@ -82,7 +82,11 @@ export default {
       }
 
       return Response.json({
-        reply: data.output_text || "No response received."
+        reply:
+  data.output_text ||
+  data.output?.[0]?.content?.[0]?.text ||
+  data.candidates?.[0]?.content?.parts?.[0]?.text ||
+  "Gemini returned an empty response."
       });
 
     } catch (error) {
