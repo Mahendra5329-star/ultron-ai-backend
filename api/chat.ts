@@ -27,9 +27,23 @@ export default {
 
       if (!message || message.length > 8000) {
         return Response.json(
-          { error: "Message must contain 1–8000 characters." },
-          { status: 400 }
-        );
+          { 
+            
+const outputText =
+  data.output_text ||
+  data.steps
+    ?.filter((step: any) => step.type === "model_output")
+    ?.flatMap((step: any) => step.content || [])
+    ?.filter((item: any) => item.type === "text")
+    ?.map((item: any) => item.text)
+    ?.join("\n") ||
+  "";
+
+console.log("Gemini reply:", outputText);
+
+return Response.json({
+  reply: outputText || "Gemini returned no text."
+});
       }
 
       const response = await fetch(
