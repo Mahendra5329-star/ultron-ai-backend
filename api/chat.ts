@@ -37,9 +37,7 @@ const outputText =
     ?.map((item: any) => item.text)
     ?.join("\n") ||
   "";
-
-console.log("Gemini reply:", outputText);
-
+console.log("Gemini reply:",outputText);
 return Response.json({
   reply: outputText || "Gemini returned no text."
 });
