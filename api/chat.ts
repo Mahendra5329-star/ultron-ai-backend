@@ -38,7 +38,7 @@ export default {
             "x-goog-api-key": apiKey
           },
           body: JSON.stringify({
-            model: "gemini-helium",
+            model: "gemini-4-hydrogen",
             input: message
           })
         }
