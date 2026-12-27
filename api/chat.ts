@@ -41,7 +41,7 @@ export default {
             "x-goog-api-key": apiKey
           },
           body: JSON.stringify({
-            model: "gemini-helium",
+            model: "gemini-2.5-flash",
             input: message
           })
         }
