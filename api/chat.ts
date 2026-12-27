@@ -40,8 +40,8 @@ export default {
             "x-goog-api-key": apiKey
           },
           body: JSON.stringify({
-  model: "gemini-3.5-flash-lite",
-  input: `You are ULTRON, a concise and intelligent personal AI assistant.
+            model: "gemini-3.5-flash-lite",
+            input: `You are ULTRON, a concise and intelligent personal AI assistant.
 
 Rules:
 - Give short, direct answers.
@@ -53,7 +53,9 @@ Rules:
 - If asked for detailed information, provide details.
 
 User message: ${message}`
-})
+          })
+        }
+      );
 
       const responseText = await response.text();
 
@@ -110,16 +112,15 @@ User message: ${message}`
           ?.map((part: any) => part.text || "")
           .join("\n") || "";
 
-      const outputText =
-        [
-          data.output_text,
-          stepText,
-          outputContentText,
-          candidateText
-        ].find(
-          (text: any) =>
-            typeof text === "string" && text.trim().length > 0
-        ) || "";
+      const outputText = [
+        data.output_text,
+        stepText,
+        outputContentText,
+        candidateText
+      ].find(
+        (text: any) =>
+          typeof text === "string" && text.trim().length > 0
+      ) || "";
 
       console.log("Gemini reply:", outputText);
 
