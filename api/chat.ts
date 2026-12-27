@@ -47,21 +47,21 @@ export default {
       const data = await response.json();
 
       if (!response.ok) {
-        return Response.json(
-          { error: "Gemini request failed. Check server configuration." },
-          { status: response.status }
-        );
+  const geminiError =
+    data?.error?.message ||
+    data?.error?.status ||
+    "Unknown Gemini error";
+
+  console.error(
+    "Gemini API error:",
+    response.status,
+    geminiError
+  );
+
+  return Response.json(
+    {
+      error: `Gemini API error (${response.status}): ${geminiError}`
+    },
+    { status: 502 }
+  );
       }
-
-      return Response.json({
-        reply: data.output_text || "No response received."
-      });
-
-    } catch {
-      return Response.json(
-        { error: "Unable to process the request." },
-        { status: 500 }
-      );
-    }
-  }
-};
