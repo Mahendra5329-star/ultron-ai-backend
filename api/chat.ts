@@ -26,21 +26,9 @@ export default {
 
       if (!message || message.length > 8000) {
         return Response.json(
-          { 
-            
-const outputText =
-  data.output_text ||
-  data.steps
-    ?.filter((step: any) => step.type === "model_output")
-    ?.flatMap((step: any) => step.content || [])
-    ?.filter((item: any) => item.type === "text")
-    ?.map((item: any) => item.text)
-    ?.join("\n") ||
-  "";
-console.log("Gemini reply:",outputText);
-return Response.json({
-  reply: outputText || "Gemini returned no text."
-});
+          { error: "Message is empty or too long." },
+          { status: 400 }
+        );
       }
 
       const response = await fetch(
@@ -59,15 +47,14 @@ return Response.json({
       );
 
       const responseText = await response.text();
+
       console.log("GEMINI RAW RESPONSE:", responseText);
       console.log("Gemini HTTP status:", response.status);
 
       let data: any;
 
       try {
-        data = responseText
-          ? JSON.parse(responseText)
-          : {};
+        data = responseText ? JSON.parse(responseText) : {};
       } catch {
         data = {
           error: {
@@ -92,12 +79,43 @@ return Response.json({
         );
       }
 
+      const stepText = Array.isArray(data.steps)
+        ? data.steps
+            .filter((step: any) => step.type === "model_output")
+            .flatMap((step: any) => step.content || [])
+            .filter((item: any) => item.type === "text")
+            .map((item: any) => item.text)
+            .join("\n")
+        : "";
+
+      const outputContentText = Array.isArray(data.output)
+        ? data.output
+            .flatMap((item: any) => item.content || [])
+            .filter((item: any) => item.type === "text")
+            .map((item: any) => item.text)
+            .join("\n")
+        : "";
+
+      const candidateText =
+        data.candidates?.[0]?.content?.parts
+          ?.map((part: any) => part.text || "")
+          .join("\n") || "";
+
+      const outputText =
+        [
+          data.output_text,
+          stepText,
+          outputContentText,
+          candidateText
+        ].find(
+          (text: any) =>
+            typeof text === "string" && text.trim().length > 0
+        ) || "";
+
+      console.log("Gemini reply:", outputText);
+
       return Response.json({
-        reply:
-  data.output_text ||
-  data.output?.[0]?.content?.[0]?.text ||
-  data.candidates?.[0]?.content?.parts?.[0]?.text ||
-  "Gemini returned an empty response."
+        reply: outputText || "Gemini returned no text."
       });
 
     } catch (error) {
